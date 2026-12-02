@@ -1,9 +1,3 @@
-/* =========================================================
-   KlikBaca - script.js (dipakai di index.html & hasil.html)
-   Data buku: Open Library API (gratis, tanpa API key)
-   ========================================================= */
-
-// ---------- PENGATURAN ----------
 const RESULTS_PAGE = "hasil.html";
 const DETAIL_PAGE = "olah.html";
 
@@ -18,9 +12,14 @@ const isResultsPage = Boolean(resultTitle);
 
 let requestId = 0;
 
+// Sanitasi string untuk mencegah XSS pada HTML
 const escapeHTML = (str = "") =>
   String(str).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
   }[c]));
 
 const detailLink = (key = "") =>
@@ -33,12 +32,14 @@ const renderBook = (book) => {
   const year = book.first_publish_year ? ` · ${book.first_publish_year}` : "";
   const link = detailLink(book.key);
   const hasCover = Boolean(book.cover_i);
+  
+  // Menggunakan gambar -M.jpg agar lebih stabil dan memuat cepat
   const coverStyle = hasCover
-    ? `style="background-image:url('https://covers.openlibrary.org/b/id/${book.cover_i}-L.jpg')"`
-    : "";
+    ? `style="background-image:url('https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg')"`
+    : `style="background-image:url('https://via.placeholder.com/150x220?text=No+Cover')"`;
 
   return `
- <a class="api-book-card" href="${link}">
+  <a class="api-book-card" href="${link}">
     <div class="book-cover" ${coverStyle}></div>
     <p class="book-name">${title}</p>
     <p class="book-author">${author}${year}</p>
@@ -48,7 +49,7 @@ const renderBook = (book) => {
 // ---------- SKELETON SHIMMER ----------
 const renderSkeleton = (count = 14) =>
   Array.from({ length: count }, () => `
- <div class="api-book-card skeleton-card" aria-hidden="true">
+  <div class="api-book-card skeleton-card" aria-hidden="true">
     <div class="book-cover skeleton"></div>
     <div class="skeleton skeleton-line"></div>
     <div class="skeleton skeleton-line short"></div>
@@ -79,6 +80,7 @@ const loadBooks = async (keyword = "novel", limit = 28) => {
       bookBox.innerHTML = `<p class="book-message">Buku "${escapeHTML(keyword)}" tidak ditemukan. Coba kata kunci lain.</p>`;
       return 0;
     }
+
     bookBox.innerHTML = docs.map(renderBook).join("");
     return data.numFound || docs.length;
 
@@ -93,7 +95,8 @@ const loadBooks = async (keyword = "novel", limit = 28) => {
 };
 
 // ---------- PENCARIAN ----------
-const doSearch = () => {
+const doSearch = (e) => {
+  if (e) e.preventDefault(); // Mencegah reload halaman jika tombol berada di dalam <form>
   const keyword = searchInput.value.trim();
   if (!keyword) return;
   window.location.href = `${RESULTS_PAGE}?q=${encodeURIComponent(keyword)}`;
@@ -102,7 +105,7 @@ const doSearch = () => {
 if (searchInput) {
   searchBtn?.addEventListener("click", doSearch);
   searchInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") doSearch();
+    if (e.key === "Enter") doSearch(e);
   });
 }
 
@@ -111,12 +114,12 @@ if (isResultsPage) {
   const keyword = (new URLSearchParams(window.location.search).get("q") || "").trim();
 
   if (!keyword) {
-    resultTitle.textContent = "Cari buku";
+    if (resultTitle) resultTitle.textContent = "Cari buku";
     if (bookBox) bookBox.innerHTML = `<p class="book-message">Ketik judul, penulis, atau topik di kolom pencarian.</p>`;
   } else {
     if (searchInput) searchInput.value = keyword;
     document.title = `${keyword} - KlikBaca`;
-    resultTitle.textContent = `Hasil untuk "${keyword}"`;
+    if (resultTitle) resultTitle.textContent = `Hasil untuk "${keyword}"`;
 
     loadBooks(keyword, 28).then((total) => {
       if (total && resultCount) {
@@ -127,7 +130,7 @@ if (isResultsPage) {
 }
 
 /* =========================================================
-   NAVBAR: menu hamburger (Satu-satunya pengendali menu)
+   NAVBAR: Menu Hamburger
    ========================================================= */
 const navbar = $("navbar");
 const navToggle = $("navToggle");
@@ -146,7 +149,7 @@ if (navbar && navToggle) {
 }
 
 /* =========================================================
-   HERO: kata terakhir judul yang berganti (GSAP)
+   HERO: Rotator Judul (GSAP)
    ========================================================= */
 const heroRotator = $("heroRotator");
 const canAnimate = Boolean(window.gsap) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -240,8 +243,7 @@ if (heroRotator && canAnimate) {
 }
 
 /* =========================================================
-   KlikBaca - tren.js
-   Section "Sedang tren": buku yang sedang ramai di Open Library.
+   KlikBaca - tren.js (Buku Sedang Tren)
    ========================================================= */
 (() => {
   const grid = document.getElementById("trenGrid");
@@ -316,7 +318,7 @@ if (heroRotator && canAnimate) {
 })();
 
 /* =========================================================
-   ANIMASI GSAP (FADE + TYPING)
+   ANIMASI GSAP (FADE + TYPING ON SCROLL)
    ========================================================= */
 document.addEventListener("DOMContentLoaded", () => {
   if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
