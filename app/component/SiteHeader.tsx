@@ -3,19 +3,49 @@
 import Image from "next/image";
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useLanguage } from "./LanguageProvider";
 
-const navigation = [
-  { href: "/#about", label: "tentang" },
-  { href: "/#fitur", label: "fitur" },
-  { href: "/#caraKerja", label: "penggunaan" },
-  { href: "/#faq", label: "FAQ" },
-  { href: "/#contact", label: "Kontak" },
-];
+const translations = {
+  id: {
+    navigation: [
+      { href: "/#about", label: "tentang" },
+      { href: "/#fitur", label: "fitur" },
+      { href: "/#caraKerja", label: "penggunaan" },
+      { href: "/#faq", label: "FAQ" },
+      { href: "/#contact", label: "Kontak" },
+    ],
+    homeLabel: "KlikBaca beranda",
+    searchLabel: "Cari buku",
+    searchPlaceholder: "Cari judul, penulis, atau topik...",
+    openMenu: "Buka menu",
+    closeMenu: "Tutup menu",
+    mainNavigation: "Navigasi utama",
+    languageLabel: "Pilih bahasa",
+  },
+  en: {
+    navigation: [
+      { href: "/#about", label: "about" },
+      { href: "/#fitur", label: "features" },
+      { href: "/#caraKerja", label: "how it works" },
+      { href: "/#faq", label: "FAQ" },
+      { href: "/#contact", label: "contact" },
+    ],
+    homeLabel: "KlikBaca home",
+    searchLabel: "Search books",
+    searchPlaceholder: "Search by title, author, or topic...",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    mainNavigation: "Main navigation",
+    languageLabel: "Choose language",
+  },
+} as const;
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { language, changeLanguage } = useLanguage();
   const navbarRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const text = translations[language];
 
   const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     const trimmedQuery = searchInputRef.current?.value.trim() ?? "";
@@ -33,6 +63,7 @@ export default function SiteHeader() {
     if (searchInputRef.current) {
       searchInputRef.current.value = params.get("q") ?? "";
     }
+
   }, []);
 
   useEffect(() => {
@@ -58,7 +89,7 @@ export default function SiteHeader() {
       className={`navbar${menuOpen ? " open" : ""}`}
       ref={navbarRef}
     >
-      <Link href="/" className="logo" aria-label="KlikBaca beranda">
+      <Link href="/" className="logo" aria-label={text.homeLabel}>
         <Image src="/image/logo.png" alt="KlikBaca" width={200} height={100} priority />
       </Link>
 
@@ -68,7 +99,7 @@ export default function SiteHeader() {
         action="/cari"
         onSubmit={handleSearchSubmit}
       >
-        <button className="btn-search" type="submit" aria-label="Cari buku">
+        <button className="btn-search" type="submit" aria-label={text.searchLabel}>
           <svg
             width="18"
             height="18"
@@ -88,8 +119,8 @@ export default function SiteHeader() {
           type="search"
           name="q"
           ref={searchInputRef}
-          placeholder="Cari judul, penulis, atau topik..."
-          aria-label="Cari buku"
+          placeholder={text.searchPlaceholder}
+          aria-label={text.searchLabel}
           required
         />
       </form>
@@ -97,7 +128,7 @@ export default function SiteHeader() {
       <button
         className="nav-toggle"
         type="button"
-        aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+        aria-label={menuOpen ? text.closeMenu : text.openMenu}
         aria-expanded={menuOpen}
         aria-controls="navLinks"
         onClick={() => setMenuOpen((open) => !open)}
@@ -106,8 +137,8 @@ export default function SiteHeader() {
         <span />
         <span />
       </button>
-      <nav className="nav-links" id="navLinks" aria-label="Navigasi utama">
-        {navigation.map((item) => (
+      <nav className="nav-links" id="navLinks" aria-label={text.mainNavigation}>
+        {text.navigation.map((item) => (
           <Link
             href={item.href}
             key={item.href}
@@ -116,6 +147,24 @@ export default function SiteHeader() {
             {item.label}
           </Link>
         ))}
+        <div className="nav-language" role="group" aria-label={text.languageLabel}>
+          <button
+            type="button"
+            lang="id"
+            aria-pressed={language === "id"}
+            onClick={() => changeLanguage("id")}
+          >
+            Indonesia
+          </button>
+          <button
+            type="button"
+            lang="en"
+            aria-pressed={language === "en"}
+            onClick={() => changeLanguage("en")}
+          >
+            English
+          </button>
+        </div>
       </nav>
     </header>
   );

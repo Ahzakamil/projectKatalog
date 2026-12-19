@@ -52,6 +52,10 @@ img { max-width: 100%; }
 .navbar.open .nav-links { display: flex; }
 .nav-links a { text-decoration: none; color: var(--muted); padding: 10px 0; font-size: 15px; font-weight: 500; transition: color .3s; }
 .nav-links a:hover { color: var(--ink); }
+.nav-language { display: flex; gap: 8px; margin-top: 10px; padding-top: 14px; border-top: 1px solid #e5e7eb; }
+.nav-language button { flex: 1; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.nav-language button:hover { border-color: #111827; }
+.nav-language button[aria-pressed="true"] { border-color: #111827; background: #111827; color: #fff; }
 
 .search-box {
   display: flex;

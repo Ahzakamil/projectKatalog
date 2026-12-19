@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LanguageProvider } from "./component/LanguageProvider";
 import SiteFooter from "./component/SiteFooter";
 import SiteHeader from "./component/SiteHeader";
 import "./globals.css";
@@ -21,11 +22,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body>
-        <div className="site-shell">
-          <SiteHeader />
-          {children}
-          <SiteFooter />
-        </div>
+        <LanguageProvider>
+          <div className="site-shell">
+            <SiteHeader />
+            {children}
+            <SiteFooter />
+          </div>
+        </LanguageProvider>
       </body>
     </html>
   );
